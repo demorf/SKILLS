@@ -1,0 +1,134 @@
+---
+name: docs
+description: Create, consult, and update the project documentation file at docs/app-docs.md for backend objects, database fields, relations, APIs, frontend UI tied to objects, shared/global UI, record-changing actions, and QA planning. Use when the user mentions $Docs, asks to check project docs before work, asks to update docs after changes, or wants a stable compact reference for implementation or testing.
+---
+
+# Docs
+
+Maintain one compact Markdown reference at `docs/app-docs.md`.
+
+Use stable IDs, short factual rows, and cross-references. Avoid prose that does not help implementation or QA.
+
+## Modes
+
+### Consult
+
+When the user asks to check, read, consult, or use `$Docs`:
+
+1. Open `docs/app-docs.md`.
+2. Read relevant objects, fields, relations, APIs, object UI, shared UI, and actions before planning or editing.
+3. Prefer stable IDs in responses, plans, code comments, and QA notes.
+
+For a scoped request like "Tasks in client details", read likely matches such as `Object.Task`, `Object.Client`, `Relation.Task.client`, `Page.Client.Detail`, `List.Client.Tasks`, `Form.Task.*`, `Dialog.Task.*`, `Button.Task.*`, and related shared UI.
+
+### Update
+
+When the user asks to update, sync, refresh, or patch `$Docs`:
+
+1. Inspect the current diff, changed files, or implemented feature.
+2. Update only affected sections unless the user asks for full regeneration.
+3. Preserve existing stable IDs unless the concept was removed or renamed in code.
+4. Add stable IDs for new backend, frontend, and action concepts.
+5. Mark unproven values as `unknown`; do not invent behavior.
+
+## File Strategy
+
+Use `docs/app-docs.md` as the fixed project Docs path.
+
+Default to one Markdown file. Split only if the file is too large to load comfortably or the project already uses split docs. If splitting, keep `docs/app-docs.md` as a compact index with links and stable IDs.
+
+## Stable IDs
+
+Give every concept that may be referenced later a stable ID.
+
+```text
+Object.Task
+Field.Task.active
+Relation.Task.client
+Api.Task.update
+Page.Client.Detail
+List.Client.Tasks
+Form.Task.Create
+Dialog.Task.DeleteConfirm
+Button.Task.CreateSubmit
+Menu.App.Main
+Section.Settings.Security
+Table.AuditLog.Main
+Action.Task.ToggleActive
+```
+
+Use singular object names. Use PascalCase for object and UI names. Use suffixes that describe intent, not implementation details.
+
+## Documented Concepts
+
+Document these when they exist and matter for implementation, navigation, testing, or future prompts:
+
+- Backend: objects, persistent fields, relations, APIs, permissions, and record-changing services.
+- Object UI: pages, lists, tables, forms, dialogs, buttons, inline edits, and actions tied to a specific object.
+- Shared UI: menus, navigation, layout sections, dashboards, general tables, global filters, shared dialogs, settings, and other UI not owned by one object.
+- Record-changing actions: anything that creates, updates, deletes, activates, deactivates, reorders, imports, exports, syncs, assigns, unassigns, or submits records.
+
+## Object Template
+
+Use this structure for each object, omitting sections that do not apply.
+
+```md
+## Object.Task
+
+### Meaning
+`Task` is a work item owned by `Object.Client`.
+
+### Fields
+
+| Field ID | Type | Default | Required | Meaning |
+|---|---|---:|---:|---|
+| `Field.Task.id` | id | auto | yes | Primary key. |
+| `Field.Task.name` | string | none | yes | Display name. |
+
+### Relations
+
+| Relation ID | Target Object | Cardinality | Nullable | Meaning |
+|---|---|---:|---:|---|
+| `Relation.Task.client` | `Object.Client` | many-to-one | no | Client that owns the task. |
+
+### API
+
+| API ID | Method | Path | Record Change | Meaning |
+|---|---|---|---:|---|
+| `Api.Task.list` | GET | `/tasks` | no | Lists tasks. |
+| `Api.Task.create` | POST | `/tasks` | yes | Creates `Object.Task`. |
+
+### Object UI
+
+| UI ID | Type | Route / Location | Record Change | Meaning |
+|---|---|---|---:|---|
+| `Page.Task.List` | page | `/tasks` | no | Main task browsing page. |
+| `Form.Task.Create` | form | create dialog/page | yes | Creates `Object.Task`. |
+| `Button.Task.CreateSubmit` | button | `Form.Task.Create` | yes | Calls `Api.Task.create`. |
+
+### QA Notes
+
+- Create path: `Button.Task.CreateSubmit` should call `Api.Task.create` and add a row to `List.Task.Main`.
+```
+
+## Shared UI Template
+
+Use this for UI that is not owned by a single object.
+
+```md
+## Shared UI
+
+| UI ID | Type | Route / Location | Record Change | Meaning |
+|---|---|---|---:|---|
+| `Menu.App.Main` | menu | app shell | no | Primary app navigation. |
+| `Section.Settings.Security` | section | `/settings` | no | Security settings area. |
+| `Table.AuditLog.Main` | table | `/audit-log` | no | Displays audit events across objects. |
+```
+
+## Writing Rules
+
+- Keep rows self-contained and compact.
+- Use `unknown` for type, default, required, nullable, path, or behavior when code does not prove the value.
+- Use `Nullable = yes` only when the code or schema proves the relation is optional.
+- Include route names, controller names, service names, or permission names only when useful and compact.
+- Prefer concrete object/UI/API IDs over general descriptions in QA notes.
